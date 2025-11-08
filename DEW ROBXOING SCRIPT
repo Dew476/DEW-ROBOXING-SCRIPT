@@ -1,0 +1,121 @@
+-- DEW Scripts without UI
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local player = Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+local hrp = char:WaitForChild("HumanoidRootPart")
+
+-- ===== ROPE =====
+do
+    local pos1 = CFrame.new(-250.7624816, 29.7937049, 464.1462707, 0.0610486083, 0, -0.998134792, 0, 1, 0, 0.998134792, 0, 0.0610486083)
+    local pos2 = CFrame.new(-250.7624816, 48.2267265, 464.1462707, 0.0610486083, 0, -0.998134792, 0, 1, 0, 0.998134792, 0, 0.0610486083)
+    local switchInterval = 0.1
+    local timer = 0
+    local toggle = false
+
+    RunService.Heartbeat:Connect(function(dt)
+        timer = timer + dt
+        if timer >= switchInterval then
+            toggle = not toggle
+            hrp.CFrame = toggle and pos1 or pos2
+            timer = 0
+        end
+    end)
+end
+
+-- ===== FITNESS =====
+do
+    local a = CFrame.new(-309.664703, 24.6958923, 437.70166, 0.00600756099, -0.00460061757, 0.99997139, -0.00111446017, 0.999988794, 0.00460739341, -0.999981344, -0.00114210753, 0.00600236654)
+    local b = CFrame.new(-309.375122, 24.6946888, 391.732025, -0.0198898595, 0.0022803226, 0.99979955, -0.00160050718, 0.999996066, -0.00231261109, -0.99980092, -0.0016461839, -0.0198861305)
+
+    RunService.Heartbeat:Connect(function()
+        hrp.CFrame = a
+        task.wait()
+        hrp.CFrame = b
+        task.wait()
+    end)
+end
+
+-- ===== PLAYER1 ENDURANCE =====
+do
+    local ring = workspace:WaitForChild("Spar_Ring3")
+    local enemy
+
+    RunService.Heartbeat:Connect(function()
+        local char = player.Character
+        if not char or not char:FindFirstChild("HumanoidRootPart") then return end
+        local hrp = char.HumanoidRootPart
+
+        if ring.Ring_Empty.Value == true then
+            hrp.CFrame = ring.Player1_Button.CFrame
+        else
+            local enemyName = ring:FindFirstChild("P2_Name") and ring.P2_Name.Value
+            local enemy = enemyName and game.Players:FindFirstChild(enemyName)
+            if enemy and enemy.Character and enemy.Character:FindFirstChild("HumanoidRootPart") then
+                local enemyHRP = enemy.Character.HumanoidRootPart
+                local targetPos = enemyHRP.Position - (enemyHRP.CFrame.LookVector * 0.5)
+                hrp.CFrame = hrp.CFrame:Lerp(CFrame.new(targetPos, enemyHRP.Position), 0.25)
+                local remote = ReplicatedStorage:FindFirstChild("Punch_Input_Spar_Ring3")
+                if remote and remote:IsA("RemoteEvent") then
+                    pcall(function() remote:FireServer("Hook") end)
+                end
+            end
+        end
+    end)
+end
+
+-- ===== PLAYER2 ENDURANCE =====
+do
+    local ring = workspace:WaitForChild("Spar_Ring3")
+    local enemy
+
+    RunService.Heartbeat:Connect(function()
+        local char = player.Character
+        if not char or not char:FindFirstChild("HumanoidRootPart") then return end
+        local hrp = char.HumanoidRootPart
+
+        if ring.Ring_Empty.Value == true then
+            hrp.CFrame = ring.Player2_Button.CFrame
+        else
+            local enemyName = ring:FindFirstChild("P1_Name") and ring.P1_Name.Value
+            local enemy = enemyName and game.Players:FindFirstChild(enemyName)
+            if enemy and enemy.Character and enemy.Character:FindFirstChild("HumanoidRootPart") then
+                local enemyHRP = enemy.Character.HumanoidRootPart
+                local targetPos = enemyHRP.Position - (enemyHRP.CFrame.LookVector * 0.5)
+                hrp.CFrame = hrp.CFrame:Lerp(CFrame.new(targetPos, enemyHRP.Position), 0.25)
+            end
+        end
+    end)
+end
+
+-- ===== TOXIC SHAKE =====
+do
+    spawn(function()
+        while true do
+            ReplicatedStorage:Drink_Shake:InvokeServer("Toxic")
+            task.wait(1)
+            ReplicatedStorage:Drink_Shake:InvokeServer("Toxic")
+            task.wait(1)
+            ReplicatedStorage:Drink_Shake:InvokeServer("Toxic")
+            task.wait(1)
+        end
+    end)
+end
+
+-- ===== CHOCOLATE SHAKE =====
+do
+    spawn(function()
+        while true do
+            ReplicatedStorage:Drink_Shake:InvokeServer("Chocolate")
+            task.wait(1)
+            ReplicatedStorage:Drink_Shake:InvokeServer("Chocolate")
+            task.wait(1)
+            ReplicatedStorage:Drink_Shake:InvokeServer("Chocolate")
+            task.wait(1)
+        end
+    end)
+end
+
+print("All scripts running without UI")
